@@ -1,0 +1,7 @@
+node_modules/
+dist/
+# kept on this computer only
+review/
+calendar-kit.zip
+.claude/
+.DS_Store
