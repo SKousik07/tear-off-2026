@@ -13,7 +13,7 @@ Build a small static website (Vite, plain JavaScript, Three.js 0.170) in THIS fo
 2. Tap a photo to crop, change the date, and write a short handwritten note.
 3. Edit the first-page text (default "My year in 12 photos") and last-page text (default "What's next for me?").
 4. Preview, then tap "Make my video" and save an MP4.
-Follow `reference/upload-screen.html`. No personal names or headings on the calendar. Keep the small "made with @kousiked" label on the card.
+Follow `reference/upload-screen.html`. No personal names or headings on the calendar. Keep the small "made with @the_k.ed" label on the card.
 
 ## Sheets
 Draw each sheet on a canvas in the browser, matching `sheet-layout-reference.py`: photo on top, large date (Bowlby One), month, year and weekday (Archivo), blue pen circle and note (Covered By Your Grace). Work out the weekday from the date. Sundays are red #c3202b, other days green #1d5c40. Bundle the fonts. Shrink long notes to fit.
