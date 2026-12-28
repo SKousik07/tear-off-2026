@@ -47,7 +47,8 @@ export function riffleSound(ev, sr = 48000, length = CONFIG.riffle.duration + .6
   burst(out, sr, land + CONFIG.riffle.bounce.duration * .9, { gain: S.slap.gain * .35, attack: .002, decay: .025, filters: [['lp', 1500, .8]], rand });
   // soft limiter
   let peak = 0; for (const v of out) peak = Math.max(peak, Math.abs(v));
-  const k = peak > .9 ? .9 / peak : 1; for (let i = 0; i < out.length; i++) out[i] = Math.tanh(out[i] * k * 1.2) / Math.tanh(1.2);
+  const k = peak > .9 ? .9 / peak : 1, lv = 10 ** (S.riffleLevel / 20);
+  for (let i = 0; i < out.length; i++) out[i] = Math.tanh(out[i] * k * 1.2) / Math.tanh(1.2) * lv;
   return { data: out, sampleRate: sr };
 }
 

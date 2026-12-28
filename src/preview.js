@@ -104,22 +104,30 @@ function apply(g) {
   return st;
 }
 
-// ---- sound: riffle track + one rip per tear (small pitch changes, faster tears play a little faster) ----
-let ripBuf = null, actx = null;
-fetch(new URL('../reference/rip.wav', import.meta.url)).then(r => r.arrayBuffer()).then(async b => {
-  const ctx = new OfflineAudioContext(1, 1, 48000); ripBuf = await ctx.decodeAudioData(b);
-}).catch(() => { });
+// ---- sound: riffle track + per tear a rip and its slow fade as the page falls ----
+// (small pitch changes, the same on every play; faster tears play a little faster)
+let ripBuf = null, fadeBuf = null, actx = null;
+const loadSound = url => fetch(url).then(r => r.arrayBuffer()).then(b => new OfflineAudioContext(1, 1, 48000).decodeAudioData(b));
+loadSound(new URL('../sounds/rip.wav', import.meta.url)).then(b => ripBuf = b).catch(() => { });
+loadSound(new URL('../sounds/rip-fade.wav', import.meta.url)).then(b => fadeBuf = b).catch(() => { });
+/** Put every tear's sounds into an audio context: video time fromG plays at context time at0. */
+function scheduleTears(ctx, at0, fromG, out = []) {
+  const R = CONFIG.sound.rip;
+  TL.tears.forEach((tr, i) => {
+    const rate = (1 + (tr.speed - 1) * R.speedFollow) * (1 + Math.sin(i * 12.9898) * R.pitchJitter);
+    for (const [buf, t, off] of [[ripBuf, tr.start, CONFIG.tear.ripSoundAt], [fadeBuf, tr.start + CONFIG.sound.fade.at / tr.speed, 0]]) {
+      if (!buf) continue;
+      const at = t - fromG; if (at < -.05) continue;
+      const src = ctx.createBufferSource(); src.buffer = buf; src.playbackRate.value = rate;
+      src.connect(ctx.destination); src.start(at0 + Math.max(0, at), off + Math.max(0, -at) * rate); out.push(src);
+    }
+  });
+  return out;
+}
 function playRips(fromG) {
   if (!ripBuf) return () => { };
   actx ??= new AudioContext(); if (actx.state === 'suspended') actx.resume();
-  const now = actx.currentTime, srcs = [];
-  TL.tears.forEach((tr, i) => {
-    const at = tr.start - fromG; if (at < -.05) return;
-    const src = actx.createBufferSource(); src.buffer = ripBuf;
-    const jit = Math.sin(i * 12.9898) * CONFIG.sound.rip.pitchJitter;        // fixed per tear, so every play sounds the same
-    src.playbackRate.value = (1 + (tr.speed - 1) * CONFIG.sound.rip.speedFollow) * (1 + jit);
-    src.connect(actx.destination); src.start(now + Math.max(0, at), CONFIG.tear.ripSoundAt); srcs.push(src);
-  });
+  const srcs = scheduleTears(actx, actx.currentTime, fromG);
   return () => srcs.forEach(s => { try { s.stop(); } catch { } });
 }
 
@@ -128,11 +136,7 @@ async function soundtrack() {
   const sr = 48000, oc = new OfflineAudioContext(1, Math.ceil(END * sr), sr);
   const rb = oc.createBuffer(1, sound.data.length, sound.sampleRate); rb.copyToChannel(sound.data, 0);
   const s0 = oc.createBufferSource(); s0.buffer = rb; s0.connect(oc.destination); s0.start(0);
-  if (ripBuf) TL.tears.forEach((tr, i) => {
-    const s = oc.createBufferSource(); s.buffer = ripBuf;
-    s.playbackRate.value = (1 + (tr.speed - 1) * CONFIG.sound.rip.speedFollow) * (1 + Math.sin(i * 12.9898) * CONFIG.sound.rip.pitchJitter);
-    s.connect(oc.destination); s.start(tr.start, CONFIG.tear.ripSoundAt);
-  });
+  scheduleTears(oc, 0, 0);
   const out = await oc.startRendering(), d = out.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = Math.tanh(d[i] * 1.1) / Math.tanh(1.1);   // same soft limit as the review videos
   return out;
@@ -218,5 +222,5 @@ export function leavePreview() { if (S && playing) stop(); }
 // Hooks used to check frames (not part of the UI).
 window.__cal = {
   get S() { return S; }, apply, cameraAt, swayAt, CAM, get TL() { return TL; }, get END() { return END; }, get events() { return events; }, get pages() { return pages; },
-  stateAt: g => tlState(TL, g), setG: x => stop(x),
+  stateAt: g => tlState(TL, g), setG: x => stop(x), soundtrack,
 };

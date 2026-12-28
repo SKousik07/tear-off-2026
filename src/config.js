@@ -142,7 +142,7 @@ export const CONFIG = {
     ripDone: 0.64,           // in tear time: the rip has finished and the next page is free
     gone: 1.9,               // in tear time: the torn page has left the frame
     shutter: 1 / 130,
-    ripSoundAt: 0.95,        // rip.wav position that lines up with tear time 0
+    ripSoundAt: 0,           // sounds/rip.wav position that plays at tear time 0 (the file starts 30 ms before the paper gives)
     // fingers hold the bottom-right corner while tearing (no hand is shown, only what it does to the paper)
     grip: { u: 0.955, v: 0.975, on: [-0.22, -0.02], off: [0.58, 0.72], reach: 0.6, gather: 0.08, cup: 0.07, wrinkle: 0.06, folds: 12 },  // on/off: tear time the pinch builds / lets go
   },
@@ -153,6 +153,11 @@ export const CONFIG = {
     flutter: { gain: 0.55, tickLength: 0.028 },  // one paper flick per page
     slap: { gain: 0.9 },                         // pad landing
     rip: { pitchJitter: 0.06, speedFollow: 0.4 },  // speedFollow: faster tears play the rip this much faster (0..1)
+    // the torn page's sound fading out slowly as it falls (sounds/rip-fade.wav, made from the rip itself), this long after the tear starts
+    fade: { at: 0.45 },
+    // the riffle at the start, in dB. Approved mix: riffle and rips both 10 dB under the first version, then everything 8 dB up
+    // (the rip files carry their level: sounds/rip.wav and rip-fade.wav)
+    riffleLevel: 0,
   },
 
   quality: {
