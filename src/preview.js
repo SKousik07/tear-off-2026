@@ -199,7 +199,7 @@ function frame() {
 function requestDraw() { if (!raf) raf = requestAnimationFrame(frame); }
 
 let rz;
-addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (!S || !canvas.offsetWidth) return; const [w, h] = previewSize(); if (w !== S.size[0]) { S.resize(w, h); requestDraw(); } }, 200); });
+addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (!S || exporting || !canvas.offsetWidth) return; /* phones resize the window when the address bar hides: never touch the canvas while a video is being made */ const [w, h] = previewSize(); if (w !== S.size[0]) { S.resize(w, h); requestDraw(); } }, 200); });
 
 let starting = null;
 /** Show these sheets (date order) with these texts. Builds the 3D scene the first time. */
